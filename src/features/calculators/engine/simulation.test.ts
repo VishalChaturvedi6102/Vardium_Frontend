@@ -19,7 +19,8 @@ import { calculateMortgage } from '@/features/calculators/engine/mortgage'
 import { calculatePersonalLoan } from '@/features/calculators/engine/personalLoan'
 import { calculateSavingsPlan } from '@/features/calculators/engine/savingsPlan'
 import { calculateEmployeeSocialSecurity } from '@/features/calculators/engine/socialSecurity'
-import type { TaxClass } from '@/features/calculators/engine/wageTax'
+import type { TaxClass } from '@/features/calculators/engine/taxClass'
+import { defaultEmployeeValues } from '@/features/calculators/lib/employeeInputs'
 import bmfCases from '@/features/calculators/engine/fixtures/bmfWageTax2026.json'
 import {
   basicPensionSchema,
@@ -788,26 +789,10 @@ describe('robustness at the edges of every form', () => {
   })
 
   it('accepts the default values of the tax calculators', () => {
-    expect(
-      grossToNetSchema.safeParse({
-        monthlyGross: 4000,
-        taxClass: '1',
-        churchTax: 'none',
-        childrenCount: 0,
-        childAllowanceCount: 0,
-        healthAdditionalRatePercent: 2.9,
-        isSaxony: false,
-      }).success,
-    ).toBe(true)
+    expect(grossToNetSchema.safeParse(defaultEmployeeValues).success).toBe(true)
     expect(
       companyPensionSchema.safeParse({
-        monthlyGross: 4000,
-        taxClass: '1',
-        churchTax: 'none',
-        childrenCount: 0,
-        childAllowanceCount: 0,
-        healthAdditionalRatePercent: 2.9,
-        isSaxony: false,
+        ...defaultEmployeeValues,
         monthlyConversion: 200,
         employerSubsidyPercent: 15,
       }).success,

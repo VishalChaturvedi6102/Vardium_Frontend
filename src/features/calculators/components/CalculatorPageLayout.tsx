@@ -24,6 +24,10 @@ type CalculatorPageLayoutProps = {
   metrics: ResultMetric[] | null
   lead: CalculatorLead | null
   note?: string
+  // Shown instead of the "fill in" prompt when the inputs have no result (e.g. out of range)
+  emptyMessage?: string
+  // Optional block between the description and the form (e.g. a mode switch)
+  intro?: ReactNode
   // Optional extra block below the metrics (e.g. a comparison table)
   extra?: ReactNode
 }
@@ -38,6 +42,8 @@ export function CalculatorPageLayout({
   metrics,
   lead,
   note,
+  emptyMessage,
+  intro,
   extra,
 }: CalculatorPageLayoutProps) {
   const { messages } = useI18n()
@@ -66,6 +72,7 @@ export function CalculatorPageLayout({
       <p className="mx-auto mb-6 max-w-2xl text-center text-body-sm text-slate-navy lg:mb-8 lg:text-body-md">
         {description}
       </p>
+      {intro}
 
       <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-8">
         {/* Hidden, not unmounted: typed values survive the trip to the result screen */}
@@ -125,7 +132,7 @@ export function CalculatorPageLayout({
               </div>
             ) : (
               <p className="text-body-sm text-slate-navy">
-                {calculatorPages.incompleteInputs}
+                {emptyMessage ?? calculatorPages.incompleteInputs}
               </p>
             )}
           </CardContent>

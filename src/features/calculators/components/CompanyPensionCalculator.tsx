@@ -6,6 +6,7 @@ import { buildLeadMessage } from '@/features/calculators/lib/buildLeadMessage'
 import {
   defaultEmployeeValues,
   employeeFieldDefinitions,
+  formatAmountWithPeriod,
   toGrossToNetInput,
 } from '@/features/calculators/lib/employeeInputs'
 import { companyPension } from '@/features/calculators/parameters/taxYear2026'
@@ -34,7 +35,8 @@ const fieldDefinitions: CalculatorFieldDefinition<keyof CompanyPensionFormValues
 
 export function CompanyPensionCalculator() {
   const { messages } = useI18n()
-  const { fields, results, note } = messages.calculatorPages.bav
+  const { calculatorPages } = messages
+  const { fields, hints, results, note } = calculatorPages.bav
   const format = useFormatters()
   const form = useCalculatorForm(companyPensionSchema, defaultCompanyPensionValues)
   const { inputs } = form
@@ -85,7 +87,15 @@ export function CompanyPensionCalculator() {
       ? {
           consultationTopic: 'retirement-provision',
           message: buildLeadMessage(messages.calculators.items.bav.title, [
-            { label: fields.monthlyGross, value: format.currency(inputs.monthlyGross) },
+            {
+              label: fields.grossAmount,
+              value: formatAmountWithPeriod(
+                inputs.grossAmount,
+                inputs.period,
+                format.currency,
+                calculatorPages.options.period,
+              ),
+            },
             {
               label: fields.monthlyConversion,
               value: format.currency(inputs.monthlyConversion),
@@ -103,7 +113,12 @@ export function CompanyPensionCalculator() {
       lead={lead}
       note={note}
       fields={
-        <CalculatorFieldList definitions={fieldDefinitions} labels={fields} form={form} />
+        <CalculatorFieldList
+          definitions={fieldDefinitions}
+          labels={fields}
+          hints={hints}
+          form={form}
+        />
       }
     />
   )

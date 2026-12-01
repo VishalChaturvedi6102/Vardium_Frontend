@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { TaxClass } from '@/features/calculators/engine/taxClass'
 import {
   calculateAnnualWageTax,
-  type TaxClass,
   type WageTaxInput,
 } from '@/features/calculators/engine/wageTax'
 

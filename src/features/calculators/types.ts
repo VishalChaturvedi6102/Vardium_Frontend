@@ -1,13 +1,20 @@
 import type { Messages } from '@/i18n/locales/de'
 
-export type CalculatorUnit = 'euro' | 'percent' | 'years' | 'months'
+export type CalculatorUnit =
+  'euro' | 'percent' | 'years' | 'months' | 'hours' | 'kilometers'
 
 export type CalculatorOptionGroup = keyof Messages['calculatorPages']['options']
 
+type CalculatorFieldBase<Name extends string> = {
+  name: Name
+  // Shown only while the other field has this value (e.g. premium only for private insurance)
+  visibleWhen?: { field: Name; equals: string | number | boolean }
+}
+
 export type CalculatorFieldDefinition<Name extends string> =
-  | { kind: 'number'; name: Name; unit?: CalculatorUnit }
-  | { kind: 'select'; name: Name; optionGroup: CalculatorOptionGroup }
-  | { kind: 'checkbox'; name: Name }
+  | (CalculatorFieldBase<Name> & { kind: 'number'; unit?: CalculatorUnit })
+  | (CalculatorFieldBase<Name> & { kind: 'select'; optionGroup: CalculatorOptionGroup })
+  | (CalculatorFieldBase<Name> & { kind: 'checkbox' })
 
 export type ResultMetric = {
   id: string

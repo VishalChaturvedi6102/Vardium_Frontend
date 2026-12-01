@@ -31,11 +31,15 @@ export function useCalculatorForm<Values extends FieldValues>(
     setInputs(values)
     // Re-baseline so edits after calculating mark the result as outdated
     reset(values)
-    navigate(location.pathname, {
-      state: { calculatorView: 'result' } satisfies CalculatorLocationState,
-      replace: isResultView,
-      preventScrollReset: true,
-    })
+    // Keep the query string: some calculators keep their mode in it
+    navigate(
+      { pathname: location.pathname, search: location.search },
+      {
+        state: { calculatorView: 'result' } satisfies CalculatorLocationState,
+        replace: isResultView,
+        preventScrollReset: true,
+      },
+    )
     if (isBelowDesktopViewport()) window.scrollTo({ top: 0 })
   })
 

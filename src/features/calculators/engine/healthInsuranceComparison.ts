@@ -1,5 +1,6 @@
 import {
   calculateEmployeeCareRate,
+  calculateEmployerPrivateSubsidy,
   calculateHealthEmployeeRate,
   roundToCents,
 } from '@/features/calculators/engine/socialSecurity'
@@ -39,19 +40,17 @@ function calculateStatutoryOwnShare(input: HealthInsuranceComparisonInput): numb
   // Self-employed pay both shares
   const healthRate =
     socialSecurity.healthGeneralRate + input.healthAdditionalRatePercent / 100
-  const careEmployerRate = socialSecurity.careEmployeeRate
+  const careEmployerRate = socialSecurity.careEmployerRate
   return roundToCents(base * (healthRate + careRate + careEmployerRate))
 }
 
-// Employer subsidy: half of the private premium, capped at the employer share of the maximum statutory contribution.
-function calculateEmployerSubsidy(input: HealthInsuranceComparisonInput): number {
-  if (input.employmentStatus === 'selfEmployed') return 0
-  const maximumSubsidy =
-    healthCareCeilingMonthly *
-    (calculateHealthEmployeeRate(input.healthAdditionalRatePercent) +
-      socialSecurity.careEmployeeRate)
-  return Math.min(input.privateMonthlyPremium / 2, maximumSubsidy)
-}
+const calculateEmployerSubsidy = (input: HealthInsuranceComparisonInput): number =>
+  input.employmentStatus === 'selfEmployed'
+    ? 0
+    : calculateEmployerPrivateSubsidy(
+        input.privateMonthlyPremium,
+        input.healthAdditionalRatePercent,
+      )
 
 export function calculateHealthInsuranceComparison(
   input: HealthInsuranceComparisonInput,

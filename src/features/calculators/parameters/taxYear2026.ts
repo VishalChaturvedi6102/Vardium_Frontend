@@ -41,6 +41,7 @@ export const classFiveSixLimits = {
   upperRate: 0.42,
   topRate: 0.45,
   minimumTaxRate: 0.14,
+  isFoldIncomeRoundedDown: true,
 } as const
 
 export const wageTaxAllowances = {
@@ -63,10 +64,25 @@ export const socialSecurity = {
   healthProvisionBaseRate: 0.07,
   careEmployeeRate: 0.018,
   careEmployeeRateSaxony: 0.023,
+  // Employer shares: pension, unemployment and health are split equally; care differs in Saxony
+  pensionEmployerRate: 0.093,
+  unemploymentEmployerRate: 0.013,
+  careEmployerRate: 0.018,
+  careEmployerRateSaxony: 0.013,
   careChildlessSurcharge: 0.006,
+  careChildlessSurchargeMinAge: 23,
   careDiscountPerChild: 0.0025,
   careMaxDiscountedChildren: 4,
   averageHealthAdditionalRatePercent: 2.9,
+} as const
+
+// Entfernungspauschale (§ 9 Abs. 1 Nr. 4 EStG): from 2026 the higher rate counts from the first km.
+// The cap applies unless the own car is used.
+export const commuterAllowance = {
+  shortDistanceKm: 20,
+  shortDistanceRate: 0.38,
+  longDistanceRate: 0.38,
+  maximumWithoutOwnCar: 4500,
 } as const
 
 export const companyPension = {
@@ -78,4 +94,15 @@ export const companyPension = {
 export const basicPension = {
   deductionCapSingle: 30_826,
   deductionCapJoint: 61_652,
+} as const
+
+// Company car (§ 6 Abs. 1 Nr. 4 EStG, 1 % method) for cars acquired after 30 June 2025.
+// Rates are shares of the gross list price per month; commute is per km of the one-way distance.
+export const companyCarBenefit = {
+  listPriceRoundingStep: 100,
+  electricListPriceLimit: 100_000,
+  combustion: { privateUseRate: 0.01, commuteRatePerKm: 0.0003 },
+  // Plug-in hybrids (at least 80 km electric range or at most 50 g CO2/km) and electric cars above the limit
+  hybrid: { privateUseRate: 0.005, commuteRatePerKm: 0.00015 },
+  electric: { privateUseRate: 0.0025, commuteRatePerKm: 0.000075 },
 } as const

@@ -2,10 +2,7 @@ import {
   calculateGrossToNet,
   type GrossToNetInput,
 } from '@/features/calculators/engine/grossToNet'
-import {
-  companyPension,
-  socialSecurity,
-} from '@/features/calculators/parameters/taxYear2026'
+import { getTaxYearParameters } from '@/features/calculators/parameters/taxYearParameters'
 
 export type CompanyPensionInput = Omit<
   GrossToNetInput,
@@ -24,13 +21,15 @@ export type CompanyPensionResult = {
   taxAndSocialSecuritySavings: number
 }
 
-const monthlyCeiling = socialSecurity.pensionUnemploymentCeilingYear / 12
+const MONTHS_PER_YEAR = 12
 
 // Salary conversion (§ 3 Nr. 63 EStG): tax-free up to 8 %, social-security-free up to 4 % of the ceiling.
 export function calculateCompanyPension(
   input: CompanyPensionInput,
 ): CompanyPensionResult {
   const { monthlyConversion, employerSubsidyPercent, ...grossToNetInput } = input
+  const { companyPension, socialSecurity } = getTaxYearParameters(input.taxYear)
+  const monthlyCeiling = socialSecurity.pensionUnemploymentCeilingYear / MONTHS_PER_YEAR
   const taxFreeLimit = monthlyCeiling * companyPension.taxFreeShareOfCeiling
   const socialSecurityFreeLimit =
     monthlyCeiling * companyPension.socialSecurityFreeShareOfCeiling

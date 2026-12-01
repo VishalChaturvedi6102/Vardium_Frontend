@@ -1,16 +1,9 @@
-import { Controller, type FieldError, type FieldValues, type Path } from 'react-hook-form'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Field, FieldLabel } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { useWatch, type FieldError, type FieldValues, type Path } from 'react-hook-form'
+import { CalculatorCheckboxField } from '@/features/calculators/components/CalculatorCheckboxField'
 import { CalculatorNumberField } from '@/features/calculators/components/CalculatorNumberField'
+import { CalculatorSelectField } from '@/features/calculators/components/CalculatorSelectField'
 import type { useCalculatorForm } from '@/features/calculators/hooks/useCalculatorForm'
+import { isFieldVisible } from '@/features/calculators/lib/fieldVisibility'
 import type { CalculatorFieldDefinition } from '@/features/calculators/types'
 import { LOCALE_FORMAT_TAGS } from '@/i18n/localeConfig'
 import { localizeFieldError } from '@/lib/forms'
@@ -20,6 +13,8 @@ type CalculatorFieldListProps<Values extends FieldValues> = {
   definitions: CalculatorFieldDefinition<Extract<keyof Values, string>>[]
   // Visible label per field name (from the calculator's i18n block)
   labels: Record<string, string>
+  // Optional help text per field name, shown below the field
+  hints?: Record<string, string>
   form: Pick<
     ReturnType<typeof useCalculatorForm<Values>>,
     'register' | 'control' | 'errors'
@@ -30,89 +25,57 @@ type CalculatorFieldListProps<Values extends FieldValues> = {
 export function CalculatorFieldList<Values extends FieldValues>({
   definitions,
   labels,
+  hints,
   form: { register, control, errors },
 }: CalculatorFieldListProps<Values>) {
   const { locale, messages } = useI18n()
-  const { calculatorPages } = messages
+  const values: Record<string, unknown> = useWatch({ control })
 
-  return definitions.map((definition) => {
-    const { name } = definition
-    // Definitions list top-level keys of Values, which are valid RHF paths
-    const fieldName = name as unknown as Path<Values>
-    const label = labels[name]
-    const error = localizeFieldError(
-      errors[name] as FieldError | undefined,
-      calculatorPages.validation,
-      LOCALE_FORMAT_TAGS[locale],
-    )
+  return definitions
+    .filter((definition) => isFieldVisible(definition, values))
+    .map((definition) => {
+      const { name } = definition
+      // Definitions list top-level keys of Values, which are valid RHF paths
+      const fieldName = name as unknown as Path<Values>
+      const common = { label: labels[name], hint: hints?.[name] }
 
-    if (definition.kind === 'number') {
+      if (definition.kind === 'number') {
+        const error = localizeFieldError(
+          errors[name] as FieldError | undefined,
+          messages.calculatorPages.validation,
+          LOCALE_FORMAT_TAGS[locale],
+        )
+        return (
+          <CalculatorNumberField
+            key={name}
+            {...common}
+            id={name}
+            unit={definition.unit}
+            error={error}
+            {...register(fieldName, { valueAsNumber: true })}
+          />
+        )
+      }
+
+      if (definition.kind === 'select') {
+        return (
+          <CalculatorSelectField
+            key={name}
+            {...common}
+            name={fieldName}
+            control={control}
+            optionGroup={definition.optionGroup}
+          />
+        )
+      }
+
       return (
-        <CalculatorNumberField
+        <CalculatorCheckboxField
           key={name}
-          id={name}
-          label={label}
-          unit={definition.unit}
-          error={error}
-          {...register(fieldName, { valueAsNumber: true })}
-        />
-      )
-    }
-
-    if (definition.kind === 'select') {
-      const optionItems = Object.entries(
-        calculatorPages.options[definition.optionGroup],
-      ).map(([value, optionLabel]) => ({ value, label: optionLabel }))
-
-      return (
-        <Controller
-          key={name}
+          {...common}
           name={fieldName}
           control={control}
-          render={({ field }) => (
-            <Field>
-              <FieldLabel htmlFor={name}>{label}</FieldLabel>
-              <Select
-                items={optionItems}
-                value={field.value as string}
-                onValueChange={(value) => field.onChange(value)}
-              >
-                <SelectTrigger id={name} className="w-full" onBlur={field.onBlur}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {optionItems.map(({ value, label: optionLabel }) => (
-                    <SelectItem key={value} value={value}>
-                      {optionLabel}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-          )}
         />
       )
-    }
-
-    return (
-      <Controller
-        key={name}
-        name={fieldName}
-        control={control}
-        render={({ field }) => (
-          <Field>
-            <Label className="items-start gap-2.5 text-label-md font-normal text-slate-navy">
-              <Checkbox
-                checked={field.value as boolean}
-                onCheckedChange={field.onChange}
-                onBlur={field.onBlur}
-                className="mt-0.5"
-              />
-              {label}
-            </Label>
-          </Field>
-        )}
-      />
-    )
-  })
+    })
 }
